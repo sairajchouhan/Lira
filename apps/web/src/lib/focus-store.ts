@@ -122,6 +122,7 @@ export type EscapeAction =
   | { readonly kind: "sidebar" }
   | { readonly kind: "stay" }
   | { readonly kind: "inbox-back" }
+  | { readonly kind: "inbox-checked" }
   | { readonly kind: "inbox-root" }
   | { readonly kind: "ui-escape" }
   | { readonly kind: "clear-focus" }
@@ -687,14 +688,16 @@ export function resolveIssueKey(
  * 4. Narrow-viewport sidebar overlay (`sidebarOpen`) or the floating sidebar (`sidebarPeek`)
  * 5. Direct-opened issue page (`direct && !document && !inbox`) -> stay
  * 6. Inbox full-page issue -> back to inbox pane
- * 7. Inbox split pane (or selected notification) -> inbox root
- * 8. Open document / issue panel / active search query -> `ui.send({ type: "escape" })`
- * 9. Active browsing focus on Board / List / Epics -> `clearFocus()`
+ * 7. Checked inbox rows -> let go of them
+ * 8. Inbox split pane (or selected notification) -> inbox root
+ * 9. Open document / issue panel / active search query -> `ui.send({ type: "escape" })`
+ * 10. Active browsing focus on Board / List / Epics -> `clearFocus()`
  */
 export function resolveEscapeAction(
   app: FocusEscapeState,
   focus: Pick<FocusState, "layers" | "peek" | "active">,
   hasSelectedInboxRow = false,
+  hasCheckedInboxRows = false,
 ): EscapeAction {
   const top = focus.layers.at(-1);
   if (top) return { kind: "layer", layer: top };
@@ -703,6 +706,7 @@ export function resolveEscapeAction(
   if (app.sidebarOpen || app.sidebarPeek) return { kind: "sidebar" };
   if (app.direct && !app.document && !app.inbox) return { kind: "stay" };
   if (app.inbox && app.panel && app.selected && app.view === "page" && !app.document) return { kind: "inbox-back" };
+  if (app.inbox && !app.document && hasCheckedInboxRows) return { kind: "inbox-checked" };
   if (app.inbox && !app.document && (app.panel || hasSelectedInboxRow || focus.active?.surface === "inbox")) {
     return { kind: "inbox-root" };
   }

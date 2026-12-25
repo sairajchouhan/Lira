@@ -141,6 +141,9 @@ To replace an expiring token later, open **Settings** (`⌘,`, or `G` then `S`),
 | `⌘F` / `Ctrl+F` | Find in the current view |
 | `⇧V` | Show display options |
 | `G` then `I` | Go to the inbox |
+| `⌘A` / `Ctrl+A` | Select every notification in the inbox list |
+| `X` or `⇧⌘`-click | Select separate notifications |
+| `⇧`-click or `⇧↑` `⇧↓` | Select a range of notifications |
 | `G` then `M` | Go to my issues |
 | `G` then `P` | Go to epics |
 | `G` then `B` | Go to the backlog |
@@ -161,7 +164,7 @@ The full list is in the app under `⌘/`.
 Lira handles Kanban and Scrum boards, but it is not trying to reproduce all of Jira. These stay out:
 
 - Components and time logging.
-- Bulk actions, shared views, triage, templates, and recurring issues.
+- Bulk actions on issues, shared views, triage, templates, and recurring issues.
 - Real-time collaboration.
 - Anything Jira cannot store or run.
 
