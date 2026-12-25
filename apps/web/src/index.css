@@ -31,11 +31,8 @@
   unicode-range: U+E00-E7F;
 }
 
-/* Linear's own theme output, read from linear.app on 2026-11-06.
-   Linear generates these in JS (generateTheme in startup-root.*.js) from a preset:
-   dark  base lch(5.52 0.4 272), accent lch(47.92 59.30 288.42), contrast 27
-   light base lch(97.94 0.5 282), accent lch(53 52.26 286.91), contrast 30
-   Each token notes the Linear name it copies. */
+/* The app's colours: docs/design/jira-theme/tokens.css holds the designed values and HANDOFF.md the rules behind them.
+   Tokens the design does not name are derived here from the ones it does. */
 @theme inline {
   --font-sans: var(--font-regular);
   --font-mono: var(--font-monospace);
@@ -56,248 +53,249 @@
   --color-card-hover: var(--card-hover);
   --color-card-fg-3: var(--card-fg-3);
   --color-chip-line: var(--chip-line);
-  --color-hidden-line: var(--hidden-line);
-  --color-tab: var(--tab);
-  --color-tab-on: var(--tab-on);
   --color-btn: var(--btn);
+  --color-selected: var(--selected);
+  --color-row-line: var(--row-line);
+  --color-neutral-tint: var(--neutral-tint);
+  --color-hover-tint: var(--hover-tint);
 }
 
 :root {
   color-scheme: light;
-  /* Notch logo kit (apps/web/src/assets/notch/README.md): ink and accent on a light UI */
-  --logo-ink: #141417;
-  --logo-accent: #5b60e0;
-  --fg: lch(9.794% 0 282); /* --color-text-primary */
-  --fg-2: lch(19.588% 1.25 282); /* --color-text-secondary */
-  --fg-3: lch(39.176% 1.25 282); /* --color-text-tertiary */
-  --fg-4: lch(64.64% 1.25 282); /* --color-text-quaternary */
-  /* --app-scrollbar-bg(-hover/-active): generateTheme's scrollbarBg `wm.adjust(ue,{l:.3})`, scrollbarBgHover `{l:.8}` light /
-     `{l:.4}` dark, scrollbarBgActive `ue` (startup-root.BhUCnb9L.js), where ue is labelFaint, our --fg-4, in both themes. */
-  --app-scrollbar-bg: lch(64.94% 1.25 282);
-  --app-scrollbar-bg-hover: lch(65.44% 1.25 282);
-  --app-scrollbar-bg-active: lch(64.64% 1.25 282);
-  --app: lch(94.44% 0.5 282); /* --bg-sidebar-color */
-  --panel: lch(97.94% 0.5 282); /* --color-bg-primary */
-  --col: lch(92.44% 0.5 282); /* --color-bg-secondary */
-  --card: lch(100% 0 282); /* elevated theme bgBase (menus, popovers) */
+
+  /* Surfaces: the same palette step in both themes (sidebar 1, content 2, card 3), but light cards are white. */
+  --app: #fcfcfd;
+  --panel: #f8f9fb;
+  --card: #ffffff;
+  --col: var(--app);
+  --page-panel: var(--panel); /* the page's, for Settings: a popup repoints --panel */
+
+  /* Text */
+  --fg: #1e2023;
+  --fg-2: #3a3c3f;
+  --fg-3: #61646a;
+  --fg-4: #62676d;
+  --card-fg-2: var(--fg-2);
+  --card-fg-3: var(--fg-3);
+
+  /* Brand */
+  --accent: #1868db;
+  --accent-text: #1c61c7;
+
+  /* States. --selected is the one selection style; --sel is a neutral fill (initials, pressed buttons) and never means selected. */
+  --selected: rgb(0 102 242 / 0.078);
+  --hover-tint: rgb(0 85 255 / 0.047);
+  --neutral-tint: rgb(0 16 64 / 0.071);
+  --row-hover: var(--hover-tint);
+  --crumb-hover: var(--hover-tint);
+  --sel: var(--neutral-tint);
+  --tab: transparent;
+  --tab-on: var(--neutral-tint);
+  --card-hover: #f3f7ff;
+
+  /* Lines */
+  --line: rgb(30 32 35 / 0.1);
+  --line-2: rgb(30 32 35 / 0.14);
+  --line-3: rgb(30 32 35 / 0.18);
+  --frame: rgb(30 32 35 / 0.12);
+  --bg-border: var(--frame);
+  --card-line: rgb(30 32 35 / 0.12);
+  --row-line: rgb(30 32 35 / 0.08);
+  --chip-line: rgb(30 32 35 / 0.2);
+
+  /* Shadows: cards and popups only. */
+  --card-shadow: inset 0 0 0 1px var(--card-line), 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-high: 0 12px 32px -4px rgb(0 0 0 / 0.12);
+
+  /* Sidebar */
+  --sidebar-label: #4d5055;
+  --sidebar-title: var(--fg);
+  --sidebar-base: var(--fg);
+  --sidebar-active: var(--selected);
+  --sidebar-hover: var(--hover-tint);
+  --sidebar-pressed: var(--selected);
+  --sidebar-create: #ffffff;
+  --sidebar-create-hover: #f3f7ff;
+  --sidebar-dot: #62676d;
+
+  /* Controls and menus */
+  --btn: #ffffff;
+  --menu: #ffffff;
+  --menu-fg: var(--fg);
+  --menu-fg-3: var(--fg-3);
+  --menu-placeholder: var(--fg-4);
+  --menu-sel: var(--selected);
+  --menu-ring: rgb(30 32 35 / 0.12);
+
+  /* Workflow status: icon, then band and lozenge fill, then the text on that fill */
+  --st-backlog: #61646a;
+  --st-todo: #61646a;
+  --st-progress: #0079be;
+  --st-review: #a76700;
+  --st-done: #427e1a;
+  --st-qa: #02749f;
+  --st-hold: #d0600a;
+  --st-todo-tint: rgb(30 32 35 / 0.08);
+  --st-todo-text: #1e2023;
+  --st-progress-tint: rgb(0 121 190 / 0.12);
+  --st-progress-text: #033956;
+  --st-review-tint: rgb(255 199 0 / 0.24);
+  --st-review-text: #4e3520;
+  --st-done-tint: rgb(66 126 26 / 0.14);
+  --st-done-text: #273d1e;
+
+  /* Label dots, in the order of LABEL_COLORS (icons.tsx). Priority icons use red, orange and blue. */
+  --label-red: #d13507;
+  --label-orange: #d0600a;
+  --label-yellow: #9a7b00;
+  --label-green: #008253;
+  --label-teal: #02749f;
+  --label-blue: #1868db;
+  --label-purple: #5f52be;
+  --label-pink: #e5456d;
+
+  /* Issue type and board tiles: their glyph or initial is white in both themes. */
+  --type-task: #1868db;
+  --type-epic: #5f52be;
+  --type-story: #008253;
+  --type-bug: #d13507;
+  --tile-blue: #1868db;
+  --tile-purple: #5f52be;
+  --tile-teal: #02749f;
+  --type-subtask: #02749f; /* this line and the next four: derived, the closest label hue to each type's old colour */
+  --type-spike: #d0600a;
+  --type-design: #e5456d;
+  --type-initiative: #9a7b00;
+  --type-other: #61646a;
+
+  /* Not in the design: derived from the tokens above, so most hold in both themes. */
+  --app-scrollbar-bg: rgb(30 32 35 / 0.28);
+  --app-scrollbar-bg-hover: rgb(30 32 35 / 0.38);
+  --app-scrollbar-bg-active: rgb(30 32 35 / 0.48);
   --editor-todo-checked-opacity: 0.75;
-  /* bgShadeHover. No control hovers with it any more (BJ-224): only the image-comment avatar and the upload pill fill. */
-  --hover: lch(90.94% 0.5 282);
-  /* bgBaseHover (--color-bg-quaternary): Linear's list rows (listItemHover, listItemMenuOpen, itemActive), resource,
-     inbox and sub-issue rows (BJ-224). */
-  --row-hover: lch(94.44% 0.5 282);
-  /* The sidebar theme's sidebarLinkBg: a sidebar link or sidebar button (Search, New issue) under the pointer, focused
-     or with its menu open (startup-root `_$.containerBg`, `qsr.button`; BJ-224). */
-  --sidebar-hover: lch(91.64% 0.5 282);
-  /* Linear's sidebar labels and surfaces (light theme, base 282): labelMuted, labelTitle, labelBase, sidebarLinkBgActive,
-     labelFaint (badge dot), controlSecondary (Create) and its hover. */
-  --sidebar-label: lch(37.776% 1.25 282);
-  --sidebar-title: lch(9.444% 0 282);
-  --sidebar-base: lch(18.888% 1.25 282);
-  --sidebar-active: lch(89.54% 0.5 282);
-  --sidebar-dot: lch(62.33% 1.25 282);
-  --sidebar-create: lch(97.94% 0.5 282);
-  --sidebar-create-hover: lch(94.44% 0.5 282);
-  /* Linear's pressed Search: only the dark value is recorded (lch(10.695 0.85 272)); light reuses sidebarLinkBg until checked live. */
-  --sidebar-pressed: lch(89.44% 0.5 282);
-  --sidebar-line: lch(80.94% 0 282);
-  --card-pressed: var(--card-hover); /* --color-bg-tertiary (bgShadeHover) */
-  --sel: lch(
-    91.354% 0.157 282
-  ); /* sidebar theme controlSecondarySelected (main area's 94.854 vanishes on the sidebar) */
-  --line: lch(95.24% 0 282); /* --color-border-primary */
-  --line-2: lch(88.49% 0 282); /* --color-border-secondary */
-  --line-3: lch(84.44% 0 282); /* --color-border-tertiary */
-  --accent: lch(53% 52.26 286.91);
-  /* Board page, read from computed styles on linear.app/…/active */
-  --frame: lch(89.84% 0 282); /* <main> border, header row border */
-  --frame-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px 0;
-  --card-shadow:
-    lch(0 0 0 / 0.088) 0 0 0 0.5px, lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px 0;
-  --card-hover: lch(96.5% 0 282); /* card bg when hovered / active */
-  /* Linear's Customize sidebar card: border and its selects' hover */
-  --customize-line: lch(90.55% 0 282);
-  --customize-select-hover: lch(96.914% 0 282);
-  --card-fg-3: lch(40% 1 282); /* ID, chip text, footer inside a card */
-  /* The rest of the elevated theme a board column's items paint in (generateTheme's elevatedTheme()):
-     labelBase, bgBorderFaintThin, and bgBase at .5 (the column's "Add new issue" pill, IssueList `sl`). */
-  --card-fg-2: lch(20% 1 282);
-  --card-line: lch(91.9% 0 282);
-  --card-half: lch(100% 0 282 / 0.5);
-  /* Linear's menu theme (startup-root.CnUSfl4j.js: bgBase l+8, bgFocus, labelBase/Muted/Faint, medium shadow) */
-  --menu: var(--card);
-  --menu-line: lch(91.9% 0 282);
-  --menu-ring: lch(91.9% 0 282); /* every Linear menu and submenu: a thinPixel ring */
-  --menu-divider: lch(91.9% 0 282); /* bgBorderFaintThin */
-  --card-divider: lch(97.3% 0 282); /* a hover card's property line: the menu theme's bgBorderFaint (Linear `Vk`) */
-  --menu-sel: lch(95% 0 282);
-  --menu-shadow:
-    lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
-  --chip-line: lch(86.5% 0 282);
-  /* Linear's board badge (QB) hovered or with its menu open, read live on linear.app 2026-11-13:
-     elevated bgShade, bgBorderSolidThin and labelTitle; light keeps the resting border. */
-  --chip-hover: lch(94.5% 0 282);
-  /* Linear's editor shade (`--editor-bg-shade`, `-hover`, and the chip's bgBorderFaint in light, bgBorder in dark): a chip's
-     resting fill, its hover and its 0.5px line, read off the surface the document sits on. On the page (a description) they are
-     bgShade, bgShadeHover and the border; on a card (a comment or the comment composer) the card's (live RAJ-66). */
-  --editor-shade: var(--col);
-  --editor-shade-hover: var(--hover);
-  --editor-line: var(--bg-border);
-  --card-editor-shade: lch(94.5% 0 282);
-  --card-editor-shade-hover: lch(93% 0 282);
-  --card-editor-line: lch(91.9% 0 282);
-  --chip-line-hover: var(--chip-line);
-  --chip-fg-hover: lch(10% 0 282);
-  /* brighteningIconLight/Dark: a status icon or avatar trigger's filter while hovered, pressed or open. */
+  --hover: var(--neutral-tint); /* the image-comment avatar and the upload pill */
+  --card-pressed: var(--neutral-tint); /* a comment's ⋯ while its menu is open */
+  --customize-line: var(--line-2);
+  --customize-select-hover: var(--hover-tint);
+  --card-half: transparent; /* the column's "Add new issue" slot */
+  --menu-line: var(--menu-ring);
+  --menu-divider: var(--line);
+  --card-divider: var(--line);
+  --card-divider-strong: var(--line-2);
+  --menu-shadow: var(--shadow-high);
+  --menu-check: #7f838a; /* the multi-select checkbox border: 3:1 */
+  --filter-line: var(--menu-ring);
+  --chip-hover: rgb(0 16 64 / 0.11);
+  --chip-line-hover: rgb(30 32 35 / 0.3);
+  --chip-fg-hover: var(--fg);
+  /* A document chip's resting fill, its hover and its line; alpha, so one set fits the page and a card. */
+  --editor-shade: var(--neutral-tint);
+  --editor-shade-hover: var(--chip-hover);
+  --editor-line: var(--line);
+  --card-editor-shade: var(--editor-shade);
+  --card-editor-shade-hover: var(--editor-shade-hover);
+  --card-editor-line: var(--editor-line);
+  /* A status icon or avatar trigger's filter while hovered, pressed or open. */
   --icon-brighten: brightness(0.7);
-  /* Linear breadcrumb / header icon-button hover, and the "Grey" view colour (linear.app light theme, 2026-11-11) */
-  --crumb-hover: lch(94.854% 0.5 282);
-  --view-gray: lch(67.969% 3.577 260.65);
-  --bg-border: var(--frame); /* Linear bgBorder (--sx-1o1lnwn) */
-  --menu-fg: lch(20% 1 282); /* labelBase */
-  --menu-fg-3: lch(40% 1 282); /* labelMuted */
-  --menu-placeholder: lch(66% 1 282); /* labelFaint */
-  --menu-check: lch(54.1% 0 282); /* the multi-select checkbox border */
-  /* Linear's filter menu shell (measured 2026-11-11); its rows are the shared menu's */
-  --filter-line: lch(91.9% 0 282);
-  /* shadowHigh (generateTheme): dialogs and the filter submenu */
-  --shadow-high:
-    lch(0 0 0 / 0.08) 0 9px 48px, lch(0 0 0 / 0.1) 0 6px 24px, lch(0 0 0 / 0.04) 0 1px 1px;
-  --reaction: lch(90.254% 5.903 282.518);
-  --reaction-line: lch(82.804% 3.203 282.518);
-  --reaction-hover: lch(87.5% 6.5 282.518);
-  --activity-rail: lch(84.44% 0 282);
-  --activity-divider: lch(89.84% 0 282);
-  --resolved-header: lch(96.8% 0 282);
-  --resolved-collapse-fg: lch(48% 1 282);
-  --activity-sub: lch(62% 0.6 282);
-  --edit-save-line: lch(85% 0 282);
-  --key-line: var(--line-3);
-  --col-top: lch(94.44% 0.5 282 / 0.4); /* column strip: gradient of the sidebar color */
-  --col-bottom: lch(94.44% 0.5 282 / 0.1);
-  --tab: lch(99.997% 0.5 282);
-  --tab-on: lch(93.483% 0.5 282);
-  --btn: lch(99.997% 0.5 282);
-  --tab-on-shadow: lch(0 0 0 / 0.09) 0 0 0 0.5px;
-  --hidden-line: var(--card-line); /* Linear exact lch(91.9% 0 282) -> #F2F2F2 divider, #E8E8E8 bottom edge */
-  --hidden-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px 0;
-  --composer-focus-line: lch(86% 0 282);
-  --card-divider-strong: lch(89% 0 282);
+  --view-gray: #7f838a;
+  --reaction: var(--selected);
+  --reaction-line: rgb(24 104 219 / 0.4);
+  --reaction-hover: rgb(0 102 242 / 0.13);
+  --activity-rail: var(--line-3);
+  --activity-divider: var(--line);
+  --activity-sub: var(--fg-3);
+  --resolved-header: var(--card);
+  --resolved-collapse-fg: var(--fg-3);
+  --edit-save-line: var(--line-2);
+  --key-line: var(--line-2);
+  --hidden-line: var(--card-line);
+  --composer-focus-line: var(--line-3);
   --comment-fg: var(--fg-2);
   --reply-ph: var(--fg-4);
-  --send: lch(100% 0 282); /* Submit comment is a secondary button: the composer's elevated controlSecondary */
-  /* Workflow-state colors from Linear's status SVGs. canceled/qa/hold are not in this workspace: Linear's
-     default canceled grey, and our own teal/orange for Jira-only states. */
-  --st-backlog: lch(67.969% 3.577 260.65);
-  --st-todo: lch(67.969% 0 139.088);
-  --st-progress: lch(80% 90 85);
-  --st-review: lch(68% 64.37 141.95);
-  --st-done: lch(48% 59.31 288.43);
-  --st-canceled: #95a2b3;
-  --st-qa: #26b5ce;
-  --st-hold: #f2994a;
+  --send: var(--neutral-tint);
+  --st-canceled: var(--fg-3);
 }
 
 :root:where([data-theme="dark"]) {
   color-scheme: dark;
-  --logo-ink: #ededf0;
-  --logo-accent: #8b8ff8;
-  --editor-todo-checked-opacity: 0.65;
-  --fg: lch(100% 0 272);
-  --fg-2: lch(90.451% 1.2 272);
-  --fg-3: lch(61.803% 1.2 272);
-  --fg-4: lch(36.975% 1.2 272);
-  --app-scrollbar-bg: lch(37.275% 1.2 272);
-  --app-scrollbar-bg-hover: lch(37.375% 1.2 272);
-  --app-scrollbar-bg-active: lch(36.975% 1.2 272);
-  --app: lch(2.595% 0.4 272);
-  --panel: lch(5.52% 0.4 272);
-  --col: lch(7.32% 0.85 272);
-  --card: lch(9.232% 0.85 272);
-  --hover: lch(8.22% 1.3 272);
-  --row-hover: lch(9.345% 0.85 272); /* --color-bg-quaternary: resource rows (RAJ-52) */
-  --sidebar-hover: lch(8.445% 1.3 272);
-  --sidebar-label: lch(60.621% 1.2 272);
-  --sidebar-title: lch(100% 0 272);
-  --sidebar-base: lch(90.155% 1.2 272);
-  --sidebar-active: lch(13.845% 1.3 272);
-  --sidebar-dot: lch(35.024% 1.2 272);
-  --sidebar-create: lch(10.149% 0.689 272);
-  --sidebar-create-hover: lch(14.777% 1.075 272);
-  --sidebar-pressed: lch(10.695% 0.85 272);
-  --sidebar-line: lch(24.195% 1.48 272);
-  --card-pressed: lch(22.347% 1.525 272); /* a comment's ⋯ while its menu is open (RAJ-52) */
-  --sel: lch(18.634% 1.075 272);
-  --line: lch(9.84% 1.48 272);
-  --line-2: lch(14.16% 1.48 272);
-  --line-3: lch(16.32% 1.48 272);
-  --accent: lch(47.918% 59.303 288.421);
-  --frame: lch(13.08% 1.48 272);
-  --frame-shadow: lch(0 0 0 / 0.3) 0 0.5px 1px 1px;
-  --card-shadow: lch(100 0 0 / 0.083) 0 0 0 0.5px, lch(0 0 0 / 0.3) 0 0.5px 1px 1px;
-  --card-hover: lch(13.058% 1.3 272);
-  --customize-line: lch(17.873% 1.93 272);
-  --customize-select-hover: lch(17.718% 1.043 272);
-  --card-fg-3: lch(63.304% 1.425 272);
-  --card-fg-2: lch(90.826% 1.425 272);
-  --card-line: lch(16.793% 1.93 272);
-  --card-half: lch(9.232% 0.85 272 / 0.5);
-  /* Linear's menu surface (RAJ-52 document options) */
-  --menu: lch(12.72% 0.85 272);
-  --menu-line: lch(21.36% 1.93 272);
-  --menu-ring: lch(25.68% 1.93 272); /* measured live 2026-12-10 on Linear's sidebar, card, workspace and sub menus */
-  --menu-divider: lch(20.28% 1.93 272);
-  --card-divider: lch(17.04% 1.93 272);
-  --menu-sel: lch(20.82% 1.3 272);
-  --menu-shadow:
-    lch(0 0 0 / 0.125) 0 3px 8px, lch(0 0 0 / 0.125) 0 2px 5px, lch(0 0 0 / 0.125) 0 1px 1px;
-  --chip-line: lch(20.032% 1.93 272);
-  --chip-hover: lch(11.033% 1.3 272);
-  --card-editor-shade: lch(11.033% 1.3 272);
-  --card-editor-shade-hover: lch(11.933% 1.75 272);
-  --card-editor-line: lch(22.193% 1.93 272);
-  --chip-line-hover: lch(30.833% 1.93 272);
-  --chip-fg-hover: lch(100% 0 272);
-  --icon-brighten: brightness(1.32);
-  --crumb-hover: lch(14.006% 0.593 272);
-  --view-gray: #bec2c8;
-  --bg-border: lch(18.48% 1.48 272);
-  --menu-fg: lch(91.178% 1.425 272);
-  --menu-fg-3: lch(64.714% 1.425 272);
-  --menu-placeholder: lch(
-    41.778% 1.425 272
-  ); /* Linear's command-menu text, keys and placeholder */
-  --reaction: lch(14.391% 19.592 286.445);
-  --reaction-line: lch(19.701% 19.952 286.445);
-  --reaction-hover: lch(12.141% 17.792 286.445);
-  --activity-rail: lch(27.12% 1.48 272);
-  --activity-divider: lch(18.48% 1.48 272);
-  --resolved-header: lch(13.4% 0.9 272);
-  --resolved-collapse-fg: lch(60% 1.2 272);
-  --activity-sub: var(--fg-3);
-  --edit-save-line: lch(26% 1.6 272);
-  --key-line: lch(17.04% 1.93 272);
-  --filter-line: lch(25.68% 1.93 272);
-  --menu-check: lch(55.92% 1.93 272);
+
+  --app: #09090b;
+  --panel: #111113;
+  --card: #1a1b1d;
+
+  --fg: #edeeef;
+  --fg-2: #d7dade;
+  --fg-3: #9b9ea4;
+  --fg-4: #8f9299;
+
+  --accent-text: #8fb4ff;
+
+  --selected: rgb(18 109 252 / 0.231);
+  --hover-tint: rgb(30 99 251 / 0.141);
+  --neutral-tint: rgb(212 237 250 / 0.09);
+  --card-hover: #1b253c;
+
+  --line: rgb(255 255 255 / 0.09);
+  --line-2: rgb(255 255 255 / 0.12);
+  --line-3: rgb(255 255 255 / 0.16);
+  --frame: rgb(255 255 255 / 0.1);
+  --card-line: rgb(255 255 255 / 0.08);
+  --row-line: rgb(255 255 255 / 0.06);
+  --chip-line: rgb(255 255 255 / 0.18);
+
+  --card-shadow: inset 0 0 0 1px var(--card-line), 0 0.5px 1px 1px rgb(0 0 0 / 0.3);
+
+  --sidebar-label: #9b9ea4;
+  --sidebar-create: #1f1f21;
+  --sidebar-create-hover: #1f2940;
+  --sidebar-dot: #8f9299;
+
+  --btn: #1f1f21;
+  --menu: #1c1c1e;
+  --menu-ring: rgb(255 255 255 / 0.14);
+
+  --st-backlog: #b0b4b9;
+  --st-todo: #b0b4b9;
+  --st-progress: #4fc4fc;
+  --st-review: #ffce09;
+  --st-done: #87d564;
+  --st-qa: #78c9f2;
+  --st-hold: #ffb234;
+  --st-todo-tint: rgb(255 255 255 / 0.1);
+  --st-todo-text: #edeeef;
+  --st-progress-tint: rgb(79 196 252 / 0.16);
+  --st-progress-text: #b9e9ff;
+  --st-review-tint: rgb(255 206 9 / 0.15);
+  --st-review-text: #fbe9b3;
+  --st-done-tint: rgb(135 213 100 / 0.16);
+  --st-done-text: #cbf0b8;
+
+  --label-red: #ff936e;
+  --label-orange: #ffb234;
+  --label-yellow: #fae300;
+  --label-green: #2cd796;
+  --label-teal: #78c9f2;
+  --label-blue: #8fb4ff;
+  --label-purple: #b6a7ff;
+  --label-pink: #ff8e9c;
+
+  --type-epic: #6758d2;
+
   --shadow-high:
     lch(0 0 0 / 0.1) 0 4px 40px, lch(0 0 0 / 0.125) 0 3px 20px, lch(0 0 0 / 0.125) 0 3px 12px,
     lch(0 0 0 / 0.125) 0 2px 8px, lch(0 0 0 / 0.125) 0 1px 1px;
-  --col-top: lch(2.595% 0.4 272 / 0.4);
-  --col-bottom: lch(2.595% 0.4 272 / 0.1);
-  --tab: lch(10.149% 0.593 272);
-  --tab-on: lch(16.706% 0.979 272);
-  --btn: lch(10.149% 0.689 272);
-  --tab-on-shadow: lch(100 0 0 / 0.137) 0 0 0 0.5px;
-  --hidden-line: var(--card-line);
-  --hidden-shadow: lch(0 0 0 / 0.3) 0 0.5px 1px 1px;
-  --composer-focus-line: lch(19.5% 1.8 272);
-  --card-divider-strong: lch(23% 1.8 272);
-  --comment-fg: lch(90.826% 1.425 272);
-  --reply-ph: lch(39.452% 1.425 272);
-  --send: lch(13.861% 1.139 272); /* RAJ-52 comment body, reply placeholder, send button */
-  --st-backlog: #bec2c8;
-  --st-todo: #e2e2e2;
-  --st-review: lch(60% 64.37 141.95);
+
+  --app-scrollbar-bg: rgb(255 255 255 / 0.2);
+  --app-scrollbar-bg-hover: rgb(255 255 255 / 0.28);
+  --app-scrollbar-bg-active: rgb(255 255 255 / 0.36);
+  --editor-todo-checked-opacity: 0.65;
+  --menu-check: #71757b;
+  --chip-hover: rgb(212 237 250 / 0.14);
+  --chip-line-hover: rgb(255 255 255 / 0.28);
+  --icon-brighten: brightness(1.32);
+  --view-gray: #9b9ea4;
+  --reaction-line: rgb(143 180 255 / 0.4);
+  --reaction-hover: rgb(18 109 252 / 0.32);
 }
 
 /* Linear's font stacks, type scale and weights (style-kMXsq6uH.css `:root`). */
@@ -338,30 +336,18 @@
   }
 }
 
-/* The boot shell (index.html #loading), Linear's splash from its index.html: a fixed layer in the sidebar colour holding
-   the framed main panel and a 32px grey logo that fades in (fadeIn .4s ease-out 1s both) at the panel's centre, with
-   "Loading…" fading in under it after about 8.8s (its body.loadingText class at 8s, then a .8s transition delayed .8s).
-   The panel takes the real <main>'s box (App.tsx Shell: 244px sidebar, my-2 mr-2 above the 28px status bar, rounded-xl,
-   0.5px --frame border, --panel, --frame-shadow), so the app replaces it without a jump. boot-shell.ts adds body.loaded
-   and removes it, fading it out over .1s if the logo has appeared. Colours of the logo are Linear's --content-color. */
+/* The boot shell (index.html #loading): a fixed layer in the sidebar colour holding the main panel and a 32px logo that fades in
+   (.4s after 1s) at the panel's centre, with "Loading…" fading in under it after about 8.8s. The panel takes the real <main>'s box
+   (App.tsx Shell: everything right of the 244px sidebar, split from it by one --frame line), so the app replaces it without a
+   jump. boot-shell.ts adds body.loaded and removes it, fading it out over .1s if the logo has appeared. */
 :root {
   --boot-sidebar: 244px;
-  --boot-logo: #b0b5c0;
 }
-:root:where([data-theme="dark"]) {
-  --boot-logo: #6b6f76;
-}
-/* A hidden sidebar (the head script) leaves Linear's 8px mainPageMargin left of the panel, as the app's <main> (BJ-276);
-   below 768px (the sidebar's max-md:hidden) the panel is at the left edge. */
+/* The panel starts at the left edge with a hidden sidebar (the head script) and below 880px, as the app's <main> does. */
 html.sidebar-hidden {
-  --boot-sidebar: 0.5rem !important;
+  --boot-sidebar: 0px !important;
 }
-@media (min-width: 768px) and (max-width: 879.98px) {
-  :root {
-    --boot-sidebar: 0.5rem !important;
-  }
-}
-@media (max-width: 767px) {
+@media (max-width: 879.98px) {
   :root {
     --boot-sidebar: 0px !important;
   }
@@ -382,7 +368,7 @@ html.sidebar-hidden {
   overflow: hidden;
   pointer-events: none;
   background-color: var(--app);
-  color: var(--boot-logo);
+  color: var(--fg-3);
   font-family: var(--font-regular);
   font-weight: 500;
   -webkit-font-smoothing: antialiased;
@@ -393,11 +379,9 @@ body.loaded #loading {
 }
 #loading-panel {
   flex-grow: 1;
-  margin: 0.5rem 0.5rem calc(0.5rem + 1.75rem) var(--boot-sidebar);
-  border: 0.5px solid var(--frame);
-  border-radius: var(--radius-xl);
+  margin-left: var(--boot-sidebar);
   background-color: var(--panel);
-  box-shadow: var(--frame-shadow);
+  box-shadow: -1px 0 0 var(--frame);
 }
 #loading-content {
   position: absolute;
@@ -419,7 +403,6 @@ body.loaded #loading {
   height: 64px;
 }
 #loading-logo {
-  fill: currentColor;
   transform: translateZ(0);
 }
 #loading-text {
@@ -479,14 +462,14 @@ body.loaded #loading {
   }
 }
 
-/* Linear's filter menu shell: 0.5px border, 12px radius, content-sized, 175px at least. Its search, rows and separators are the shared menu's. */
+/* The filter menu's shell: 0.5px border, 8px radius, content-sized, 175px at least. Its search, rows and separators are the shared menu's. */
 .filter-menu {
   width: max-content;
   min-width: 175px;
   max-width: min(420px, calc(100vw - 24px));
   overflow: hidden auto;
   border: 0.5px solid var(--filter-line);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--menu);
   box-shadow: var(--menu-shadow);
 }
@@ -552,7 +535,7 @@ body.loaded #loading {
 .menu-list[data-lead="heading"] {
   padding-top: 0;
 }
-/* v6e/S6e: a full-width 32px row owns 14px/18px padding; its highlight is inset 6px with radius 8. labelBase, labelTitle when focused. */
+/* v6e/S6e: a full-width 32px row owns 14px/18px padding; its highlight is inset 6px with radius 6. */
 .menu-item {
   position: relative;
   isolation: isolate;
@@ -571,7 +554,7 @@ body.loaded #loading {
   position: absolute;
   inset: 0 6px;
   z-index: -1;
-  border-radius: 8px;
+  border-radius: 6px;
 }
 /* The highlighted row is React Aria's virtual focus (an action menu opened by pointer starts with none: Linear's focusedIndex -1). */
 .menu-item[data-focused]::before,
@@ -671,7 +654,7 @@ body.loaded #loading {
   color: var(--menu-fg-3);
   font-size: 12px;
 }
-/* B4e: a 14px box (1px border, radius 3) in a 16px slot, shown on the focused or checked row; accent when checked. */
+/* A 14px box (1px border, radius 4) in a 16px slot, shown on the focused or checked row; accent when checked. */
 .menu-checkbox {
   appearance: none;
   display: grid;
@@ -681,7 +664,7 @@ body.loaded #loading {
   flex-shrink: 0;
   place-content: center;
   border: 1px solid var(--menu-check);
-  border-radius: 3px;
+  border-radius: 4px;
   opacity: 0;
 }
 .menu-item[data-focused] > .menu-checkbox,
@@ -746,19 +729,15 @@ body.loaded #loading {
 
 /* Linear's editor, BJ-176. `.rich-doc` is Linear's `.editor` / `._sharedEditorRoot_1t2fc_1` (R): the editable
    `.rich-content` carries it, and so does adf.tsx's read-only doc, so both look the same. Values come from
-   style-kMXsq6uH.css and FS() in startup-root.CnUSfl4j.js; the theme colours were read with getComputedStyle on a
-   linear.app issue description (2026-11-12) and map onto our tokens: labelTitle --fg, labelBase --fg-2,
-   labelMuted --fg-3, labelFaint --fg-4, bgShade --col, bgSub --app, bgBorderSolid --line-3,
-   bgBorderThin --bg-border, bgBorderSolidThin --border-solid-thin, editorHairline --thin-pixel. */
+   style-kMXsq6uH.css and FS() in startup-root.CnUSfl4j.js; its colours are the
+   app's tokens. */
 :root {
-  --editor-link: lch(50% 80 288.43); /* --editor-label-link: purpleText */
-  --editor-code-bg: lch(20% 50 286.91 / 0.05); /* --editor-inline-code-background: [20, 50, controlPrimary hue, .05] */
+  --editor-link: var(--accent-text);
+  --editor-code-bg: var(--neutral-tint);
   --editor-callout-bg-mix: 5%; /* --editor-callout-bg-mix */
   --editor-callout-border-mix: 28%; /* --editor-callout-border-mix */
 }
 :root:where([data-theme="dark"]) {
-  --editor-link: lch(80% 80 288.43);
-  --editor-code-bg: rgb(255 255 255 / 0.075);
   --editor-callout-bg-mix: 2%;
   --editor-callout-border-mix: 20%;
 }
@@ -1047,7 +1026,7 @@ body.loaded #loading {
   font-family: var(--font-monospace);
   box-decoration-break: clone;
   background-color: var(--editor-code-bg);
-  box-shadow: 0 0 0 var(--thin-pixel) var(--border-solid-thin) inset;
+  box-shadow: 0 0 0 var(--thin-pixel) var(--line-2) inset;
   border-radius: 0.2em;
   padding: 0 0.25em;
   font-size: 0.9375em;
@@ -1115,7 +1094,7 @@ body.loaded #loading {
   border-top: var(--thin-pixel) solid var(--bg-border);
 }
 .rich-doc tr:has(+ tr) > th {
-  background-color: var(--col);
+  background-color: var(--neutral-tint);
 }
 .rich-doc tr:first-of-type > :first-child {
   border-top-left-radius: 6px;
@@ -1129,12 +1108,8 @@ body.loaded #loading {
 .rich-doc tr:last-of-type > :last-child {
   border-bottom-right-radius: 6px;
 }
-/* .editor.ProseMirror-focused td.selectedCell: the surface (th: bgShade) mixed with 5% #5e68d0 */
-.rich-content td.selectedCell {
-  background: color-mix(in srgb, var(--panel), #5e68d0 5%);
-}
-.rich-content th.selectedCell {
-  background: color-mix(in srgb, var(--col), #5e68d0 5%);
+.rich-content :is(td, th).selectedCell {
+  background: var(--selected);
 }
 .rich-content .rich-token {
   border-radius: 4px;
@@ -1430,7 +1405,7 @@ ul[data-task-list] > li:hover > .todo-checkbox-container > .todo-drag-handle {
   height: 14px;
   box-sizing: border-box;
   border: 1px solid var(--fg-4);
-  border-radius: 3px;
+  border-radius: 4px;
   cursor: pointer;
   user-select: none;
   transition:
@@ -1617,9 +1592,9 @@ li[data-done="true"] > .todo-content {
   max-width: min(320px, calc(100vw - 16px));
   padding: 4.5px 6px;
   border: 1px solid var(--menu-line);
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--menu);
-  box-shadow: lch(0 0 0 / 0.3) 0 0.5px 1px 1px;
+  box-shadow: var(--shadow-high);
   color: var(--fg-2);
   font-size: 11px;
   font-weight: 450;
@@ -2104,7 +2079,6 @@ li[data-done="true"] > .todo-content {
   border: var(--thin-pixel) solid var(--border-faint-thin);
   border-radius: 6px;
   background: var(--panel);
-  box-shadow: var(--shadow-low);
   user-select: none;
 }
 .file-media-row {
@@ -2182,93 +2156,112 @@ li[data-done="true"] > .todo-content {
   /* IssueDetailsPaneSidebar `bh.contentBody`, and the issue view's container (`viewControlsGutter`): a stable gutter. */
   scrollbar-gutter: stable;
 }
+/* The copy buttons at the end of the title's first line. */
 .issue-copy-toolbar {
-  position: absolute;
-  top: 8px;
-  right: 12px;
-  z-index: 5;
   display: flex;
-  justify-content: flex-end;
+  flex-shrink: 0;
   gap: 6px;
 }
 .issue-copy-toolbar button {
   border: 1px solid var(--line-2);
-  border-radius: 50%;
-  background: var(--panel);
+  border-radius: 6px;
 }
+/* The page: the content in the middle and the properties rail at the right end, on one background, split by one line. */
 .issue-detail-grid {
+  --rail: clamp(280px, 24cqw, 340px);
   display: grid;
-  padding-left: 10px;
-  grid-template-columns:
-    1fr minmax(0, 658px) minmax(0, clamp(280px, 26.087cqw + 66.087px, 400px))
-    1fr;
+  min-height: 100%;
+  grid-template-columns: 1fr minmax(0, 658px) 1fr var(--rail);
   /* The title row is the title's height: properties taller than the content (a short issue, or a description still
      loading) grow only the content row, so the title never stands taller and nothing under it moves as content arrives. */
   grid-template-rows: auto 1fr;
-  column-gap: clamp(16px, 8.696cqw - 55.304px, 56px);
   align-content: start;
-  /* 48px under the composer's 12px margin: Linear's 60px from the comment box to the page's end (`sx-efzj8c`
-     padding-bottom: 60px), as in the narrow layout's 48px below. */
-  padding-block: 59.5px 48px;
   font-size: 16px;
-} /* title at y 112.5 like Linear (RAJ-52, 1272x846) */
+}
 .issue-detail-title {
   grid-column: 2;
   grid-row: 1;
   min-width: 0;
-  padding-left: 14px;
+  padding-top: 24px;
 }
+/* 48px under the composer's 12px margin. */
 .issue-detail-content {
   grid-column: 2;
   grid-row: 2;
   min-width: 0;
-  padding-left: 14px;
+  padding-bottom: 48px;
   font-size: 15px;
 }
 .issue-detail-properties {
-  grid-column: 3;
+  grid-column: 4;
   grid-row: 1 / span 2;
   min-width: 0;
-  align-self: start;
-  position: sticky;
-  top: 59.5px;
-  padding: 15.3px 0 0 4px;
+  border-left: 1px solid var(--frame);
+  padding: 24px 16px 48px;
 }
+/* The rail stays in view while the content scrolls. */
 .issue-detail-properties [data-properties] {
-  max-width: 280px;
+  position: sticky;
+  top: 24px;
 }
-.property-short {
+.property-field {
+  width: 100%;
+}
+.property-field-name {
   display: none;
+}
+.property-field-value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+/* The rail's lozenge and label chips start where its headings do, 8px in, and take a 28px row as the other values do. */
+.issue-detail-properties .ui-property-trigger[data-lozenge] {
+  height: 24px;
+  margin: 2px 0 2px 8px;
+  padding-right: 8px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.ui-property-trigger[data-lozenge],
+.ui-property-trigger[data-lozenge]:is(:hover, :active, [aria-expanded="true"]) {
+  background-color: var(--lozenge-fill);
+  color: var(--lozenge-text);
+}
+.ui-property-trigger[data-lozenge]:is(:hover, :active, [aria-expanded="true"]) {
+  background-image: linear-gradient(var(--hover-tint), var(--hover-tint));
+}
+.prop-label-chips {
+  padding: 2px 0 2px 8px;
 }
 .issue-detail-grid[data-properties-hidden] {
   grid-template-columns: 1fr minmax(0, 80ch) 1fr;
 }
+/* Beside a board or the inbox: one column with 24px sides (less the scrollbar's room). Title, then status, priority and assignee on
+   one line, then the other fields as rows with their name in front, a divider, and the content. */
 @container issue-detail (width < 820px) {
   .issue-detail-grid {
     display: flex;
     flex-direction: column;
-    padding: 56px 24px 48px 18px;
+    padding: 12px max(12px, calc(24px - var(--scrollbar-width))) 48px 24px;
   }
   .issue-detail-title,
   .issue-detail-content {
-    padding-left: 0;
+    padding-block: 0;
   }
   .issue-detail-properties {
-    margin-top: 12px;
-    padding: 0 6px;
-    position: static;
+    margin-top: 16px;
+    border-left: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 0 0 16px;
   }
   .issue-detail-properties [data-properties] {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    max-width: none;
-  }
-  /* Linear's narrow property pills are 24px with 8px after the label (live at 800: 24 high, padding 0 8px 0 6px; the wide
-     layout's are 28 with 10px). */
-  .issue-detail-properties .ui-property-trigger {
-    height: 24px;
-    padding-right: 8px;
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 16px;
+    font-size: 12px;
   }
   .issue-detail-properties section {
     display: contents;
@@ -2276,62 +2269,96 @@ li[data-done="true"] > .todo-content {
   .issue-detail-properties h3 {
     display: none;
   }
-  .issue-detail-properties section > button {
-    width: auto;
-    max-width: 100%;
-    margin-left: 0;
-    border: 1px solid var(--line-2);
-    border-radius: 20px;
-    padding-inline: 10px;
-    height: 28px;
+  .property-field {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 84px minmax(0, 1fr);
+    column-gap: 8px;
+    min-height: 32px;
+    padding-block: 4px;
+  }
+  .property-field-name {
+    display: block;
+    color: var(--fg-3);
+    line-height: 24px;
+  }
+  .property-field[data-field="summary"] {
+    display: block;
+    min-height: 0;
+    margin-bottom: 16px;
+    padding: 0;
+  }
+  .property-field[data-field="summary"] > .property-field-value {
+    flex-flow: row wrap;
+    gap: 4px 16px;
+  }
+  /* A value's text starts right after its label: the hover fill reaches past it on both sides. */
+  .issue-detail-properties .ui-property-trigger,
+  .issue-detail-properties .property-read-only {
+    max-width: calc(100% + 14px);
+    height: 24px;
+    margin: 0 -8px 0 -6px;
+    padding: 0 8px 0 6px;
     font-size: 12px;
   }
-  .issue-detail-properties .property-wide {
-    display: none;
+  .issue-detail-properties .ui-property-trigger[data-lozenge] {
+    margin: 0;
   }
-  .issue-detail-properties .property-short {
-    display: inline;
+  .prop-label-chips {
+    padding: 0;
   }
-  #prop-status {
-    order: 0;
-  }
-  #prop-priority {
+  .property-field[data-field="type"] {
     order: 1;
+    grid-column: auto;
   }
-  #prop-assignee {
+  .property-field[data-field="epic"] {
     order: 2;
+    grid-column: auto;
   }
-  #prop-due {
+  .property-field[data-field="labels"] {
     order: 3;
   }
-  #prop-project {
+  .property-field[data-field="pull-requests"] {
     order: 4;
+    padding-block: 6px;
   }
-  #prop-milestone {
+  .property-field[data-field="pull-requests"] > .property-field-name {
+    line-height: 15px;
+  }
+  .issue-pull-request-rows {
+    gap: 2px;
+  }
+  .issue-detail-properties .issue-pull-request-row .ui-property-trigger {
+    height: 20px;
+    padding-right: 6px;
+    font-size: 13px;
+  }
+  .property-field[data-field="due"] {
     order: 5;
   }
-  /* The label chips and their + are one row. */
-  .prop-label-chips,
-  #prop-labels {
+  .property-field[data-field="milestone"] {
     order: 6;
   }
-  #prop-estimate {
+  .property-field[data-field="sprint"] {
     order: 7;
   }
-  /* Linear puts the cycle last (live 800×800: status, priority, assignee, project, milestone, labels, cycle). */
-  #prop-sprint,
-  [id^="prop-sprint-"] {
+  .property-field[data-field="estimate"] {
     order: 8;
   }
-  /* Jira's issue type follows the Labels and Epic rows, as in the rail's wide layout (the user's decision, 2026-12-11). */
-  #prop-type {
+  .property-field[data-field="relation"] {
     order: 9;
+  }
+}
+/* Too narrow for two fields side by side: the epic takes its own row. */
+@container issue-detail (width < 440px) {
+  .property-field[data-field="type"],
+  .property-field[data-field="epic"] {
+    grid-column: 1 / -1;
   }
 }
 /* RAJ-65 composer: 83px with its 0.5px border + card shadow, 15px/24px text 16px in, 24px buttons 12px apart 14px from the bottom and 18px from the right. */
 .rich-editor[data-variant="comment"] {
   border: 0.5px solid var(--hidden-line);
-  box-shadow: var(--hidden-shadow);
 }
 .rich-editor[data-variant="comment"]:focus-within {
   border-color: var(--composer-focus-line);
@@ -2380,10 +2407,6 @@ li[data-done="true"] > .todo-content {
   display: flex;
   flex-direction: column;
 }
-.issue-activity [data-thread],
-.issue-activity-composer {
-  margin-inline: -8px;
-}
 .issue-activity [data-thread] {
   margin-bottom: 18px;
 }
@@ -2394,9 +2417,11 @@ li[data-done="true"] > .todo-content {
   --activity-icon-size: 14px;
 }
 /* Linear's contiguous activity run (`sx-78zum5`): a hairline from 14px below its top to 20px above its bottom. */
+/* Its icons start at the content's edge; a row's highlight reaches past it on both sides. */
 .activity-run {
   position: relative;
-  padding: 0 10px 8px 0;
+  margin-inline: calc(-1 * var(--activity-icon-inset));
+  padding-bottom: 8px;
 }
 .activity-run-list {
   display: flex;
@@ -2425,7 +2450,7 @@ li[data-done="true"] > .todo-content {
   gap: 6px;
   min-height: 29px;
   padding: 6px 4px 6px var(--activity-icon-inset);
-  border-radius: 8px;
+  border-radius: 6px;
   font-size: 12px;
   line-height: 17px;
   font-weight: 450;
@@ -2433,11 +2458,11 @@ li[data-done="true"] > .todo-content {
 }
 .activity-event[data-unread-activity="true"],
 .activity-event-entry[data-unread-activity="true"] {
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-  border-radius: 8px;
+  background: var(--selected);
+  border-radius: 6px;
 }
 /* Consecutive entries a notification covers are one box, as Linear draws its single history entry (one 8px outer radius
-   per end, its 1px ring unbroken between them): shared corners squared, and no horizontal ring edge where two rows meet. */
+   per end): shared corners squared. */
 [data-unread-activity="true"]:has(+ [data-unread-activity="true"]) {
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
@@ -2445,12 +2470,6 @@ li[data-done="true"] > .todo-content {
 [data-unread-activity="true"] + [data-unread-activity="true"] {
   border-top-left-radius: 0;
   border-top-right-radius: 0;
-}
-.anchor-highlight[data-highlight][data-unread-activity="true"]:has(+ .anchor-highlight[data-highlight][data-unread-activity="true"])::after {
-  border-bottom-width: 0;
-}
-.anchor-highlight[data-highlight][data-unread-activity="true"] + .anchor-highlight[data-highlight][data-unread-activity="true"]::after {
-  border-top-width: 0;
 }
 .activity-event[data-unread-activity="true"] .activity-event-icon,
 .activity-event-entry[data-unread-activity="true"] .activity-event-icon {
@@ -2508,7 +2527,7 @@ li[data-done="true"] > .todo-content {
   align-items: center;
   gap: 8px;
   padding: 0 10px 0 8px;
-  border-radius: 8px;
+  border-radius: 6px;
 }
 .resource-row:hover,
 .resource-row[data-open] {
@@ -2526,7 +2545,6 @@ li[data-done="true"] > .todo-content {
    The resting reply row is 46px under a 0.5px line: your avatar, "Leave a reply…", and 24px attach and send buttons 12px apart, 18px from the right. */
 .comment-thread {
   border: 0.5px solid var(--hidden-line);
-  box-shadow: var(--hidden-shadow);
 }
 .comment-message {
   padding: 16px 16px 17px;
@@ -2543,9 +2561,8 @@ li[data-done="true"] > .todo-content {
 .comment-reply .comment-reactions {
   padding-left: 27px;
 }
-/* Linear's linked-comment ring (startup-root `NL`, variant "outline", inset → `IL.ringOverlay`): an ::after over the comment,
-   1px controlPrimary, radius inherited (the root comment 8px 8px 2px 2px, live RAJ-65). In: border-color over 0.3s ease-out
-   after 0.4s; out: 0.6s ease-in, or 0.15s after a press (`FL`). Timing lives in anchor-highlight.ts. */
+/* A linked comment or activity entry: the selection's tint over it (an ::after, so it needs no fill of its own). In over 0.3s after
+   0.4s; out over 0.6s, or 0.15s after a press. Timing lives in anchor-highlight.ts. */
 .comment-message {
   border-radius: 8px 8px 2px 2px;
 }
@@ -2555,16 +2572,10 @@ li[data-done="true"] > .todo-content {
 .anchor-highlight[data-highlight] {
   position: relative;
 }
-.activity-event.anchor-highlight[data-highlight]::after,
-.activity-event-entry.anchor-highlight[data-highlight]::after {
-  inset: 0 -18px 0 -8px;
-}
 .anchor-highlight[data-highlight]::after {
   content: "";
   position: absolute;
   inset: 0;
-  box-sizing: border-box;
-  border: 1px solid transparent;
   border-radius: inherit;
   pointer-events: none;
   z-index: 999;
@@ -2587,18 +2598,18 @@ li[data-done="true"] > .todo-content {
 }
 @keyframes anchor-ring-in {
   from {
-    border-color: transparent;
+    background: transparent;
   }
   to {
-    border-color: var(--accent);
+    background: var(--selected);
   }
 }
 @keyframes anchor-ring-out {
   from {
-    border-color: var(--accent);
+    background: var(--selected);
   }
   to {
-    border-color: transparent;
+    background: transparent;
   }
 }
 .comment-head {
@@ -2646,10 +2657,10 @@ li[data-done="true"] > .todo-content {
 .ui-button.comment-attach-btn:hover {
   opacity: 1;
 }
-/* Linear's inline-edit Save button: filled pill surface with a crisp visible thin outline. */
+/* The inline-edit Save button: a filled button with a thin outline. */
 .rich-editor[data-variant="edit"] .rich-editor-actions .rich-editor-submit {
   border: 0.5px solid var(--edit-save-line);
-  border-radius: 9999px;
+  border-radius: 6px;
   background: var(--send);
   color: var(--fg);
   box-shadow: none;
@@ -2658,7 +2669,7 @@ li[data-done="true"] > .todo-content {
   background: var(--card-hover);
 }
 .rich-editor[data-variant="edit"] .rich-editor-actions button[data-variant="link"] {
-  border-radius: 9999px;
+  border-radius: 6px;
   color: var(--fg-2);
 }
 /* Linear's expanded resolved thread "Collapse" header bar: 45px, subtly elevated surface with muted gray text/chevron. */
@@ -2785,7 +2796,7 @@ li[data-done="true"] > .todo-content {
   align-items: center;
   gap: 6px;
   border: 1px solid var(--line-2);
-  border-radius: 9999px;
+  border-radius: 4px;
   background: var(--panel);
   padding: 0 8px;
   font-size: 13px;
@@ -2803,7 +2814,7 @@ li[data-done="true"] > .todo-content {
   margin-left: 1px;
   align-items: center;
   gap: 6px;
-  border-radius: 9999px;
+  border-radius: 6px;
   padding: 0 10px 0 6px;
   color: var(--fg-2);
 }
@@ -2872,7 +2883,7 @@ li[data-done="true"] > .todo-content {
   height: 28px;
   align-items: center;
   border: 0.5px solid var(--reaction-line);
-  border-radius: 9999px;
+  border-radius: 6px;
   background: var(--reaction);
   padding: 0 8px;
   font-size: 12px;
@@ -2924,9 +2935,9 @@ li[data-done="true"] > .todo-content {
   color: var(--menu-fg);
 }
 
-/* Linear's command menu for a picker on one issue (components/command-menu.tsx; WK and its sizes VK in startup-root.CnUSfl4j.js):
-   a 34px title row whose 26px issue chip sits 14px in, a 46px search with no hairline, and 46px rows whose highlight is inset
-   2px top and bottom (ITEM_VERTICAL_PADDING) and 6px at the sides (LIST_PADDING). */
+/* The command menu (⌘K, and a picker on one issue; components/command-menu.tsx): 720px on the popup surface. A 34px title row whose
+   issue chip sits 14px in, a 46px search over the menu's one line, and 46px rows whose highlight is inset 2px top and bottom and 6px
+   at the sides. */
 .command-menu {
   display: flex;
   min-height: 0;
@@ -2975,7 +2986,6 @@ li[data-done="true"] > .todo-content {
 }
 .command-surface {
   border-width: var(--thin-pixel);
-  border-color: var(--border-thin);
   box-shadow: var(--shadow-high);
 }
 .command-menu-title {
@@ -2985,15 +2995,15 @@ li[data-done="true"] > .todo-content {
   align-items: flex-end;
   padding: 0 14px;
 }
-/* The title chip, as live (2026-11-16, an issue's and a notification's alike): 22px tall, 2px 6px, radius 10px, 12px/18px,
+/* The title chip, an issue's and a notification's alike: 22px tall, 2px 6px, radius 4, 12px/18px,
    one line cut with an ellipsis, flush with the 34px title row's bottom. */
 .command-menu-chip {
   display: block;
   height: 22px;
   max-width: 100%;
   overflow: hidden;
-  border-radius: 10px;
-  background: var(--menu-sel);
+  border-radius: 4px;
+  background: var(--neutral-tint);
   padding: 2px 6px;
   font-size: 12px;
   line-height: 18px;
@@ -3007,7 +3017,7 @@ li[data-done="true"] > .todo-content {
   opacity: 0.5;
 }
 .command-menu .menu-input {
-  border-bottom: 0;
+  border-bottom: 1px solid var(--menu-divider);
   padding: 0 20px;
 }
 .command-menu .menu-input input {
@@ -3020,6 +3030,10 @@ li[data-done="true"] > .todo-content {
 }
 .command-menu .menu-item::before {
   inset: 2px 6px;
+}
+/* The groups' headings part them: no line between. */
+.command-menu .menu-divider::after {
+  display: none;
 }
 /* A command-menu row spans the 720px menu, its shortcut at the right edge (E6e's 400px cap is the small menus'). */
 .command-menu .menu-label {
@@ -3040,7 +3054,6 @@ li[data-done="true"] > .todo-content {
 }
 .palette .menu-input input {
   height: 40px;
-  border-radius: 12px;
   padding: 11px 12px;
   font-size: 13px;
   font-weight: 400;
@@ -3076,8 +3089,8 @@ li[data-done="true"] > .todo-content {
   height: 24px;
   flex-shrink: 0;
   align-items: center;
-  border-radius: 6px;
-  background: var(--menu-sel);
+  border-radius: 4px;
+  background: var(--neutral-tint);
   padding: 0 8px;
   font-size: 12px;
   color: var(--menu-fg);
@@ -3223,7 +3236,7 @@ li[data-done="true"] > .todo-content {
   --hljs-green: #25f8ca;
   --hljs-yellow: #fce27d;
   --hljs-pink: #e394dc;
-  --hljs-blue: #2482d8;
+  --hljs-blue: #4c9fe6;
   --hljs-blue-light: #00c5f0;
 }
 /* `.editor pre`: the padding lives on the gutter and the code, so the gutter can sit in its own column. */
@@ -3660,7 +3673,7 @@ pre.code-block .cb-ex-col button {
   .menu-list.ui-hide-scrollbars:not(.command-menu *)::before {
     top: -1px;
     margin-bottom: -24px;
-    border-radius: 14px 14px 0 0;
+    border-radius: 8px 8px 0 0;
     background-image: linear-gradient(to bottom, var(--menu), transparent);
     animation-name: scroll-affordance-in;
     animation-range: 0 24px;
@@ -3668,7 +3681,7 @@ pre.code-block .cb-ex-col button {
   .menu-list.ui-hide-scrollbars:not(.command-menu *)::after {
     bottom: -1px;
     margin-top: -24px;
-    border-radius: 0 0 14px 14px;
+    border-radius: 0 0 8px 8px;
     background-image: linear-gradient(to top, var(--menu), transparent);
     animation-name: scroll-affordance-out;
     animation-range: calc(100% - 24px) 100%;
@@ -3731,10 +3744,10 @@ pre.code-block .cb-ex-col button {
     padding-right: 12px;
   }
 }
-/* Linear's sidebar shell (startup-root): the docked panel takes `--sidebar-width`, a collapsed one leaves the 8px page margin and
-   slides out to x = -(width + 16), and a floating one comes back over the page from below the header (z 96, right corners 12px,
-   a hairline ring and the menu shadow). Width and slide share Linear's collapse spring (stiffness 420, damping 38); a resize
-   or reduced motion moves at once. Below 768px the sidebar is the Menu overlay instead. */
+/* The sidebar shell: the docked panel takes `--sidebar-width` and splits from the page by one --frame line; a collapsed one takes no
+   width and slides out to x = -(width + 16), and a floating one comes back over the page from below the header (z 96, a hairline
+   ring and the popup shadow). Width and slide share one spring (stiffness 420, damping 38); a resize or reduced motion moves at
+   once. Below 768px the sidebar is the Menu overlay instead. */
 @media (min-width: 768px) {
   .sidebar-slot {
     position: relative;
@@ -3743,7 +3756,7 @@ pre.code-block .cb-ex-col button {
     transition: width var(--sidebar-spring-duration) var(--sidebar-spring);
   }
   .sidebar-slot[data-collapsed] {
-    width: 8px;
+    width: 0;
   }
   .sidebar-panel {
     position: absolute;
@@ -3751,6 +3764,7 @@ pre.code-block .cb-ex-col button {
     bottom: 0;
     left: 0;
     width: var(--sidebar-width);
+    box-shadow: inset -1px 0 0 var(--frame);
     will-change: transform;
     transition:
       transform var(--sidebar-spring-duration) var(--sidebar-spring),
@@ -3765,13 +3779,13 @@ pre.code-block .cb-ex-col button {
   }
   .sidebar-slot:is([data-floating], [data-leaving]) > .sidebar-panel {
     position: fixed;
-    top: 41.5px;
+    top: 40px;
     z-index: 96;
-    border-radius: 0 12px 12px 0;
-    background: var(--panel);
+    border-radius: 0 8px 8px 0;
+    background: var(--app);
     box-shadow:
       0 0 0 var(--thin-pixel) var(--bg-border),
-      var(--shadow-high); /* Linear's floating sidebar: shadowHigh */
+      var(--shadow-high);
   }
   .sidebar-slot[data-floating] > .sidebar-panel {
     transform: none;
@@ -3786,7 +3800,7 @@ pre.code-block .cb-ex-col button {
   }
   .sidebar-edge {
     position: fixed;
-    top: 44px;
+    top: 48px;
     bottom: 0;
     left: 0;
     z-index: 95;
@@ -3812,19 +3826,6 @@ pre.code-block .cb-ex-col button {
     display: none;
   }
 }
-/* Linear's compact desktop width (768–880px): the frame goes, and the collapsed sidebar takes no layout width, so the page's
-   list and header span the window (live: main x0 w800, its rows x0 w800 with the band inset 8 by its own ::before). */
-@media (min-width: 768px) and (max-width: 880px) {
-  main[data-frame] {
-    margin: 0;
-    border-width: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
-  .sidebar-slot[data-collapsed] {
-    width: 0;
-  }
-}
 /* Linear's inbox keeps its 400px list beside the pane on a wide window; at 880px and below the list fills the window and the
    pane is not drawn at all (live: the list row is w800 at x0, with no "No notification selected"). */
 @media (max-width: 880px) {
@@ -3842,7 +3843,7 @@ pre.code-block .cb-ex-col button {
     transition-duration: 0s !important;
   }
 }
-/* Linear's sidebar top bar (startup-root): a 44px row 8px down, the workspace button at 12px, then Search and Create. */
+/* The sidebar's top bar: a 44px row 8px down, the workspace button at 12px, then Search and Create. */
 .sidebar-top {
   position: relative;
   z-index: 1;
@@ -3856,21 +3857,17 @@ pre.code-block .cb-ex-col button {
 .sidebar-workspace.ui-button {
   height: 28px;
   min-width: 0;
-  gap: 6px;
+  gap: 8px;
   padding: 0 9px 0 5px;
-  border-radius: 10px;
+  border-radius: 6px;
   font-size: 13px;
-  font-weight: 550;
+  font-weight: 600;
   letter-spacing: -0.1px;
   color: var(--sidebar-base);
 }
 .sidebar-workspace.ui-button:is(:hover, [aria-expanded="true"], [data-menu-open="true"]) {
   background: var(--sidebar-hover);
   color: var(--sidebar-base);
-}
-.sidebar-workspace.ui-button > svg:first-child {
-  width: 20px;
-  height: 20px;
 }
 .sidebar-workspace-caret {
   flex-shrink: 0;
@@ -3885,25 +3882,26 @@ pre.code-block .cb-ex-col button {
   width: 28px;
   height: 28px;
   border: var(--thin-pixel) solid transparent;
-  border-radius: 9999px;
+  border-radius: 6px;
   color: var(--sidebar-base);
   transition-property: border, background-color, color, opacity;
   transition-duration: 0.15s;
 }
 .sidebar-top-button:hover {
-  background: var(--sidebar-create);
+  background: var(--sidebar-hover);
   color: var(--sidebar-title);
 }
 .sidebar-top-button[aria-pressed="true"] {
   background: var(--sidebar-pressed);
   color: var(--sidebar-title);
 }
-/* Linear's Search glyph rests in labelMuted; Create's is labelTitle. */
+/* Search rests muted with no fill; Create is a filled button with a hairline border. */
 .sidebar-top-button:not([data-create]) {
   color: var(--sidebar-label);
 }
 .sidebar-top-button[data-create] {
   margin-left: 4px;
+  border: 1px solid var(--border-alpha-thin);
   background: var(--sidebar-create);
   color: var(--sidebar-title);
 }
@@ -4084,7 +4082,7 @@ body:has(.sidebar-panel .ui-sortable[data-dragging]) {
   align-items: center;
   height: 28px;
   padding: 0 2px 0 5px;
-  border-radius: 8px;
+  border-radius: 6px;
 }
 .sidebar-section-header:is(:hover, :has([data-menu-open="true"])) {
   background: var(--sidebar-hover);

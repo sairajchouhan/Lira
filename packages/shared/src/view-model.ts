@@ -149,6 +149,8 @@ export type Preferences = {
   scope: Scope;
   hidden: GroupIds;
   collapsed: GroupIds;
+  /** The parents whose sub-issues a list keeps closed, by key: a local display preference, never written to Jira. */
+  closedParents: string[];
   /** The Group ordering panel's order per grouping: a local display preference, never written to Jira. */
   order: GroupIds;
 };
@@ -411,6 +413,7 @@ export const defaultPreferences = (): Preferences => ({
   scope: "all",
   hidden: {},
   collapsed: {},
+  closedParents: [],
   order: {},
 });
 
@@ -441,6 +444,8 @@ export function parsePreferences(value: unknown): Preferences {
   base.hidden = parseGroupIds((value as Preferences).hidden);
   base.collapsed = parseGroupIds((value as Preferences).collapsed);
   base.order = parseGroupIds((value as Preferences).order);
+  const closed: unknown = (value as Preferences).closedParents;
+  if (Array.isArray(closed)) base.closedParents = [...new Set(closed.filter((key): key is string => typeof key === "string"))];
   const d = (value as Preferences).display;
   if (d && typeof d === "object") {
     for (const key of [
@@ -1292,8 +1297,9 @@ export function layoutOrder(
   layout: ReturnType<typeof groupLayout>,
   prefs: Preferences,
   universe: Issue[],
+  board: Board,
   /** A list's rows per shown group and section (listSections), when the caller already built them. */
-  listed = listSections(layout, prefs, universe),
+  listed = listSections(layout, prefs, universe, board),
 ): Issue[][] {
   const d = prefs.display,
     collapsed = prefs.collapsed[d.columns] ?? [];
@@ -1312,9 +1318,17 @@ export function layoutOrder(
 }
 
 /** A list's rows per shown group and per section within it, nested sub-issues included: what it draws and J/K steps through. */
-export function listSections(layout: ReturnType<typeof groupLayout>, prefs: Preferences, universe: Issue[]) {
+export function listSections(layout: ReturnType<typeof groupLayout>, prefs: Preferences, universe: Issue[], board: Board) {
   const d = prefs.display;
-  return layout.sections.map((sections) => sections.map((r) => listRows(r.issues, universe, d.subIssues ? d.nested : "none")));
+  const mode = d.subIssues ? d.nested : "none";
+  // The universe is in mirror order: sub-issues taken from it take the list's order, as the groups' own issues have. Every section
+  // reads the same ones, so they are gathered once.
+  const children = mode === "all" ? childrenOf(universe, universe) : undefined;
+  if (children) {
+    const compare = issueComparator(board, d);
+    for (const group of children.values()) group.sort(compare);
+  }
+  return layout.sections.map((sections) => sections.map((r) => listRows(r.issues, universe, mode, prefs.closedParents, children)));
 }
 
 /** The store fields the active board's visible issues depend on. */
@@ -1364,7 +1378,7 @@ export function boardView(state: OrderState, me: string): BoardView | undefined 
     hidden = prefs.hidden[prefs.display.columns] ?? [],
     columns = boardColumns(visible, board, prefs, universe),
     shown = columns.filter((c) => !hidden.includes(c.id)),
-    order = layoutOrder(shown, groupLayout(shown, visible, board, prefs.display, universe), prefs, universe);
+    order = layoutOrder(shown, groupLayout(shown, visible, board, prefs.display, universe), prefs, universe, board);
   const view = { board, prefs, columns, order };
   // A view of older issues can never match again; dropping it keeps an old issues Map from staying alive.
   for (let n = recentViews.length - 1; n >= 0; n--) if (recentViews[n]!.inputs[0] !== state.issues) recentViews.splice(n, 1);
@@ -1439,41 +1453,61 @@ export function statusDuration(since: string, now = Date.now()): string {
         : `${Math.floor(minutes / 1440)}d`;
 }
 
-/** The rendered list order is also the keyboard order, including revealed nonmatching children. */
+/** The sub-issues among `issues` by their parent's key. An epic's issues are its project's, so they never nest under it (parentOf). */
+function childrenOf(issues: Issue[], universe: Issue[]): Map<string, Issue[]> {
+  const lookup = lookupIn(universe);
+  const children = new Map<string, Issue[]>();
+  for (const issue of issues) {
+    const parent = parentOf(issue, lookup);
+    if (!parent) continue;
+    const group = children.get(parent);
+    if (group) group.push(issue);
+    else children.set(parent, [issue]);
+  }
+  return children;
+}
+
+/** `children` says whether an issue with nested rows shows them; one without any has none. */
+type ListRow = { issue: Issue; depth: number; children?: "open" | "closed" };
+/** The rendered list order is also the keyboard order, including revealed nonmatching children. The sub-issues under a `closed`
+ *  parent, at every depth, leave both. */
 export function listRows(
   items: Issue[],
   universe: Issue[],
   mode: Display["nested"],
-): { issue: Issue; depth: number }[] {
+  closed: readonly string[] = [],
+  given?: ReadonlyMap<string, Issue[]>,
+): ListRow[] {
   if (mode === "none") return items.map((issue) => ({ issue, depth: 0 }));
-  // Nesting follows parent issues only: an epic's issues are its project's, so they never nest under it (parentOf).
   const lookup = lookupIn(universe);
-  const parents = new Map<Issue, string | undefined>();
-  const parentIn = (issue: Issue) => {
-    if (!parents.has(issue)) parents.set(issue, parentOf(issue, lookup));
-    return parents.get(issue);
-  };
-  const children = new Map<string, Issue[]>();
-  for (const issue of mode === "all" ? universe : items) {
-    const parent = parentIn(issue);
-    if (parent) {
-      const group = children.get(parent) ?? [];
-      group.push(issue);
-      children.set(parent, group);
-    }
-  }
+  const children = given ?? childrenOf(mode === "all" ? universe : items, universe);
   const keys = new Set(items.map((i) => i.key));
   const seen = new Set<string>();
-  const rows: { issue: Issue; depth: number }[] = [];
-  const visit = (issue: Issue, depth: number) => {
+  const rows: ListRow[] = [];
+  const shut = new Set(closed);
+  const visit = (issue: Issue, depth: number, hidden: boolean) => {
     if (seen.has(issue.key)) return;
     seen.add(issue.key);
-    rows.push({ issue, depth: Math.min(depth, 8) });
-    for (const child of children.get(issue.key) ?? []) visit(child, depth + 1);
+    const row: ListRow = { issue, depth: Math.min(depth, 8) };
+    if (!hidden) rows.push(row);
+    const under = (children.get(issue.key) ?? []).filter((child) => !seen.has(child.key));
+    if (under.length) row.children = shut.has(issue.key) ? "closed" : "open";
+    for (const child of under) visit(child, depth + 1, hidden || row.children === "closed");
   };
-  items.filter((i) => !parentIn(i) || !keys.has(parentIn(i)!)).forEach((i) => visit(i, 0));
-  items.forEach((i) => visit(i, 0)); // malformed parent cycles remain visible once
+  for (const issue of items) {
+    const parent = parentOf(issue, lookup);
+    if (!parent || !keys.has(parent)) visit(issue, 0, false);
+  }
+  items.forEach((i) => visit(i, 0, false)); // malformed parent cycles remain visible once
   return rows;
+}
+
+/** The keys of the rows nested under `key`'s, at every depth: what closing it takes out of the list. */
+export function keysUnder(rows: readonly { key: string; depth: number }[], key: string): string[] {
+  const at = rows.findIndex((row) => row.key === key);
+  if (at < 0) return [];
+  const end = rows.findIndex((row, i) => i > at && row.depth <= rows[at]!.depth);
+  return rows.slice(at + 1, end < 0 ? undefined : end).map((row) => row.key);
 }
 
 const personalBoards = new WeakMap<Board[], Map<Board, Board>>();

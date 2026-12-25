@@ -2,27 +2,18 @@
 @layer properties, theme, base, components, utilities;
 
 @layer components {
-  /* Linear's filter bar (ContentViewHeaderFilterPanel `G`/`K`): a 10px-padded card, 0.5px bgBorderFaint, 8px radius, blocks left
-     and the side (Clear/Save) right; the card sits in a 0 8px 8px wrapper directly under the toolbar. */
+  /* The filter bar under the view tabs: its blocks at the left, Clear and Save at the right, over the same line as the tabs. */
   .ui-filter-bar {
-    /* The theme's tokens (index.css, control-tokens.css), so the bar follows light, dark and elevated surfaces: the panel's
-       bgBaseHover and bgBorderFaint; FilterBlockStyles' bgBorderAlphaThin border, controlSecondary sections, controlSecondaryHover
-       and bgBorderSolidThin divider. */
-    --filter-card-bg: var(--row-hover);
-    --filter-card-border: var(--border-faint-thin);
     --chip-border: var(--border-alpha-thin);
     --chip-bg: var(--btn);
     --chip-hover: var(--control-secondary-hover);
-    --chip-divider: var(--border-solid-thin);
+    --chip-divider: var(--border-alpha-thin);
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     flex-shrink: 0;
-    margin: 0 8px 8px;
-    padding: 10px;
-    border: 0.5px solid var(--filter-card-border);
-    border-radius: 8px;
-    background: var(--filter-card-bg);
+    padding: 8px 16px 8px 18px;
+    border-bottom: 1px solid var(--frame);
     font-size: 12px;
   }
   .ui-filter-blocks {
@@ -34,7 +25,7 @@
     max-width: 100%;
     min-width: 0;
   }
-  /* FilterBlock: FilterButtonContainer (min-height 24, radius 8, clip) around FilterButton (0.5px border, 24px). */
+  /* A filter: 24px, a hairline border around its sections, radius 6. */
   .ui-filter-block {
     display: flex;
     align-items: stretch;
@@ -43,13 +34,13 @@
     max-width: 100%;
     height: 24px;
     border: 0.5px solid var(--chip-border);
-    border-radius: 8px;
+    border-radius: 6px;
     overflow: hidden;
     font-size: 12px;
     line-height: 18px;
     font-weight: 400;
   }
-  /* FilterBlockStyles section: 0 6px, gap 4, labelBase on bgBase, 0.5px divider; outer corners 7.5px. */
+  /* Its sections: 0 6px, gap 4, split by a hairline; the outer corners fit inside the border. */
   .ui-filter-segment {
     display: flex;
     align-items: center;
@@ -64,10 +55,10 @@
     --icon-replacement-color: var(--fg-3);
   }
   .ui-filter-segment:first-child {
-    border-radius: 7.5px 0 0 7.5px;
+    border-radius: 5.5px 0 0 5.5px;
   }
   .ui-filter-segment:last-child {
-    border-radius: 0 7.5px 7.5px 0;
+    border-radius: 0 5.5px 5.5px 0;
   }
   .ui-filter-segment:not(:last-child) {
     border-right: 0.5px solid var(--chip-divider);
@@ -136,7 +127,7 @@
     --chip-border: var(--border-alpha-thin);
     --chip-bg: var(--btn);
     --chip-hover: var(--control-secondary-hover);
-    --chip-divider: var(--border-solid-thin);
+    --chip-divider: var(--border-alpha-thin);
   }
   .ui-filter-blocks[data-appearance="tooltip"] .ui-filter-segment,
   .ui-filter-blocks[data-appearance="tooltip"] .ui-filter-block {

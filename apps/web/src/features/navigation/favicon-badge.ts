@@ -1,13 +1,21 @@
+import { LOGO_BLUES, LOGO_MARK, LOGO_TILE } from "../../components/lira-logo";
+
 /**
  * Switches the browser tab favicon to show an unread indicator dot when the inbox has unread notifications,
  * and restores the original `<link rel="icon">` tags when the count reaches zero.
  */
 
+/** The favicon (assets/logo/favicon.svg) with a red dot over its top right corner; the mask cuts a gap around the dot, so it reads
+ *  on the blue tile. */
 const UNREAD_FAVICON_SVG =
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">' +
-  "<style>.i{fill:#141417}.d{fill:#EF4444}@media (prefers-color-scheme:dark){.i{fill:#EDEDF0}.d{fill:#FF5555}}</style>" +
-  '<path class="i" d="M8 1.519A0.5 0.5 0 0 0 7.462 1.021A7 7 0 1 0 14.979 8.538A0.5 0.5 0 0 0 14.481 8H8.5A0.5 0.5 0 0 1 8 7.5Z"/>' +
-  '<circle class="d" cx="12.5" cy="3.5" r="3.3"/>' +
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 100 824 824">' +
+  `<linearGradient id="t" x1="100" y1="512" x2="924" y2="512" gradientUnits="userSpaceOnUse"><stop stop-color="${LOGO_BLUES[0]}"/><stop offset="1" stop-color="${LOGO_BLUES[1]}"/></linearGradient>` +
+  '<mask id="g" maskUnits="userSpaceOnUse" x="100" y="100" width="824" height="824"><path fill="#fff" d="M100 100H924V924H100Z"/><circle cx="774" cy="250" r="198"/></mask>' +
+  '<g mask="url(#g)">' +
+  `<path fill="url(#t)" d="${LOGO_TILE}"/>` +
+  `<path fill="#fff" d="${LOGO_MARK}"/>` +
+  "</g>" +
+  '<circle fill="#EF4444" cx="774" cy="250" r="150"/>' +
   "</svg>";
 
 export const UNREAD_FAVICON_HREF = `data:image/svg+xml,${encodeURIComponent(UNREAD_FAVICON_SVG)}`;

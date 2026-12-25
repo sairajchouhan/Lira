@@ -1,6 +1,5 @@
 import {
   createContext,
-  use,
   useEffectEvent,
   useLayoutEffect,
   useRef,
@@ -22,63 +21,24 @@ export { isFocusReturn };
 /** What a popup offers the menus inside it: closing it (every level at once), as a menu's Enter or a submenu's Escape does. */
 export const MenuSurfaceContext = createContext<{ close: () => void; dismiss?: () => void } | null>(null);
 
-/**
- * The elevation level of the surface around us (0 on the page). control-tokens.css paints `[data-elevation]` with
- * Linear's menu theme and `[data-elevation="2"]` with that theme elevated again. Context, not CSS nesting, because
- * nested surfaces are often portalled out of their parent's DOM.
- */
-const Elevation = createContext(0);
-
-/**
- * The one elevation mechanism every popup surface goes through: spread `props` on the surface element and, when it
- * renders surfaces of its own, wrap them in `<ElevationScope level={level}>`.
- *
- * Linear paints menus and popovers with `theme.menuTheme()`, which returns itself on a menu theme, so a surface opened
- * from inside another (a submenu, a menu in a dialog) stays at its level: `surface`. Only a Select's list (`eAe`,
- * startup-root.CnUSfl4j.js) climbs: `elevation: menuTheme() === theme ? 2 : 1`, so `raised` is one above what is
- * around it. Live dark: a submenu of a menu in Create issue paints 12.72 (level 1), the Grouping list in Display
- * options 16.432 (level 2).
- *
- * `dialog` is a DialogPresenter box: it paints Linear's elevated theme (`data-elevation="dialog"`, control-tokens.css),
- * not the menu theme, while what opens inside it keeps the levels above; Linear shows menus from its root presenter, so
- * a menu in a dialog is the page's menu theme (live: Create issue's More actions paints 12.72).
- */
-export function useElevation(variant: "surface" | "raised" | "dialog" = "surface") {
-  const outer = use(Elevation);
-  const level = variant === "raised" ? outer + 1 : Math.max(outer, 1);
-  return { level, props: { "data-elevation": variant === "dialog" ? "dialog" : level } };
-}
-
-/** Hands a surface's level to the surfaces opened from inside it. */
-export function ElevationScope({ level, children }: { level: number; children: ReactNode }) {
-  return <Elevation value={level}>{children}</Elevation>;
-}
-
-/** The shell every hand-built popup shares (Linear's menu surface). Spread `useElevation().props` beside it. */
+/** The shell every hand-built popup shares. Put `data-elevation` beside it, so what is inside reads the popup surface's
+ *  tokens (control-tokens.css). */
 export const MENU_POPUP =
-  "view-popup rounded-xl border-[length:var(--thin-pixel)] border-solid border-[var(--menu-ring)] bg-[var(--menu)] text-fg-2 shadow-[var(--menu-shadow)] [--sel:var(--menu-sel)]";
+  "view-popup rounded-lg border-[length:var(--thin-pixel)] border-solid border-[var(--menu-ring)] bg-[var(--menu)] text-fg-2 shadow-[var(--menu-shadow)]";
 
-/** An elevated box: radius 12, a thinPixel bgBorderThin border and bgBase, read inside its own theme scope. */
+/** The popup surface with its hairline border; each kind adds its radius (menus and popovers 8, dialogs 12) and shadow. */
 const ELEVATED_BOX =
-  "view-popup rounded-xl border-[length:var(--thin-pixel)] border-solid border-[var(--border-thin)] bg-[var(--panel)] text-fg-2 [--sel:var(--menu-sel)]";
+  "view-popup border-[length:var(--thin-pixel)] border-solid border-[var(--border-thin)] bg-[var(--panel)] text-fg-2";
 
-/**
- * Linear's popover `Y` (ViewOptions.2m5-Tfth.js `Z.popover`): the elevated box with shadowMedium. The toolbar popovers
- * (Display options, Advanced filter) use it.
- */
-export const POPOVER_SURFACE = `${ELEVATED_BOX} shadow-[var(--menu-shadow)]`;
+/** The toolbar popovers' box (Display options, Advanced filter). */
+export const POPOVER_SURFACE = `${ELEVATED_BOX} rounded-lg shadow-[var(--menu-shadow)]`;
 
-/** Linear's DialogPresenter box (`jY.content` with `Tu.bgBorder`): the elevated box with shadowHigh, a column with no padding
- *  of its own (each dialog's slots pad themselves; dialog.css). Dialog renders it. */
-export const DIALOG_SURFACE = `${ELEVATED_BOX} flex flex-col shadow-[var(--shadow-high)]`;
+/** A dialog's box: a column with no padding of its own (each dialog's slots pad themselves; dialog.css). Dialog renders it. */
+export const DIALOG_SURFACE = `${ELEVATED_BOX} rounded-xl flex flex-col shadow-[var(--shadow-high)]`;
 
-/**
- * Linear's keyboard-shortcuts panel (HelpCenter.RUjT1v_p.js `vn.animatingContainer`), inside the same elevated theme (`se`
- * is `w_`): radius 12, bgBase, a 1px solid bgBorderFaint border and shadowMedium, not the dialog's thinPixel bgBorderThin
- * and shadowHigh. A column that clips; the content scrolls. Dialog's `side` placement renders it.
- */
+/** The keyboard-shortcuts panel's box: a dialog that clips, whose content scrolls. Dialog's `side` placement renders it. */
 export const SIDE_PANEL_SURFACE =
-  "view-popup side-panel flex flex-col overflow-clip rounded-xl border border-solid border-[var(--border-faint)] bg-[var(--panel)] text-fg-2 shadow-[var(--menu-shadow)] [--sel:var(--menu-sel)]";
+  "view-popup side-panel flex flex-col overflow-clip rounded-xl border border-solid border-[var(--border-faint)] bg-[var(--panel)] text-fg-2 shadow-[var(--menu-shadow)]";
 
 /**
  * Keeps a fixed popup placed: runs `compute` now and again as the window resizes, as anything outside the popup scrolls (the
@@ -356,7 +316,6 @@ export function Popover({
     },
     placement,
   );
-  const elevation = useElevation();
   return (
     <MenuSurfaceContext value={{ close: release }}>
       <AriaPopover
@@ -368,7 +327,7 @@ export function Popover({
         ref={popup}
         data-popover
         {...placedProps(style, 40)}
-        {...elevation.props}
+        data-elevation
         // The box focus starts on (POPOVER_FOCUS) shows no ring: Tab moves to the first control, which does.
         className="max-w-[calc(100vw-24px)] overflow-y-auto outline-none [&_[role=dialog]]:outline-none"
       >
@@ -381,7 +340,7 @@ export function Popover({
           }}
         >
           <OverlayBoundary label={label} close={close}>
-            <ElevationScope level={elevation.level}>{children}</ElevationScope>
+            {children}
           </OverlayBoundary>
         </div>
       </AriaPopover>
@@ -466,7 +425,6 @@ export function MenuSurface({
   layerKind?: FocusLayer["kind"];
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const elevation = useElevation("surface");
   // The trigger the menu was opened beside is where a close hands focus back (a picker returns to its property row), even
   // when keyboard focus sat somewhere else, as a click on the page's text leaves it on <main>.
   const returnTrigger = useRef<HTMLElement | null>(anchor ?? (anchorId ? document.getElementById(anchorId) : null));
@@ -588,7 +546,6 @@ export function MenuSurface({
   return (
     <>
       {!anchored &&
-        !command &&
         createPortal(<div aria-hidden className="fixed inset-0 z-50 bg-[var(--modal-overlay)]" />, document.body)}
       <AriaPopover
         isOpen
@@ -598,7 +555,7 @@ export function MenuSurface({
         shouldCloseOnInteractOutside={outsideOf}
         ref={ref}
         aria-label={label}
-        {...elevation.props}
+        data-elevation
         data-surface="menu"
         {...placedProps(style ?? initialCommandStyle, 50)}
         className={`${MENU_POPUP} overflow-y-auto ${fit ? "w-max min-w-[175px] scroll-py-6 max-w-[min(500px,calc(100vw-24px))]" : command ? "command-surface flex flex-col overflow-hidden" : "p-3"}`}
@@ -615,7 +572,7 @@ export function MenuSurface({
           <MenuSurfaceContext value={{ close: release, dismiss: close }}>
             {/* A render error closes this surface only, with a toast (OverlayBoundary); the page under it keeps working. */}
             <OverlayBoundary label={label} close={close}>
-              <ElevationScope level={elevation.level}>{children}</ElevationScope>
+              {children}
             </OverlayBoundary>
           </MenuSurfaceContext>
         </div>
